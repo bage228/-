@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow"><span></span> ADMIN CENTER</div>
+        <h1>Админ-панель</h1>
+        <p>Быстрое управление пользователями, магазином, финансами и залом</p>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card cyan"><i class="bi bi-people"></i><div><span>Клиенты</span><b>{{ clients }}</b></div></div>
+    <div class="stat-card purple"><i class="bi bi-person-badge"></i><div><span>Админы и сотрудники</span><b>{{ staff_count }}</b></div></div>
+    <div class="stat-card green"><i class="bi bi-bag"></i><div><span>Товары</span><b>{{ products }}</b></div></div>
+    <div class="stat-card orange"><i class="bi bi-cash-stack"></i><div><span>Доход сегодня</span><b>{{ income_today }} ₸</b></div></div>
+</div>
+
+<div class="admin-action-grid">
+    <a class="admin-action" href="{% url 'user_add' %}">
+        <i class="bi bi-person-plus"></i>
+        <span>Создать аккаунт</span>
+        <small>Админ, сотрудник или клиент</small>
+    </a>
+    <a class="admin-action" href="{% url 'product_add' %}">
+        <i class="bi bi-bag-plus"></i>
+        <span>Добавить товар</span>
+        <small>Фото, цена и описание</small>
+    </a>
+    <a class="admin-action" href="{% url 'seat_client' %}">
+        <i class="bi bi-person-workspace"></i>
+        <span>Посадить клиента</span>
+        <small>Запуск или пересадка за ПК</small>
+    </a>
+    <a class="admin-action" href="{% url 'computer_add' %}">
+        <i class="bi bi-display"></i>
+        <span>Добавить ПК</span>
+        <small>Новая станция в зале</small>
+    </a>
+    <a class="admin-action" href="{% url 'tariff_add' %}">
+        <i class="bi bi-lightning-charge"></i>
+        <span>Создать тариф</span>
+        <small>Цена, зона и тип тарифа</small>
+    </a>
+    <a class="admin-action" href="{% url 'reports' %}">
+        <i class="bi bi-file-earmark-bar-graph"></i>
+        <span>Отчёты</span>
+        <small>Сводка и экспорт CSV</small>
+    </a>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-xl-7">
+        <div class="panel">
+            <div class="panel-head"><div><span class="panel-kicker">MANAGEMENT</span><h3>Разделы администратора</h3></div></div>
+            <div class="quick-grid">
+                <a href="{% url 'clients' %}"><i class="bi bi-people"></i><span>Клиенты</span><small>Баланс и блокировка</small></a>
+                <a href="{% url 'staff' %}"><i class="bi bi-person-badge"></i><span>Сотрудники</span><small>Роли и действия</small></a>
+                <a href="{% url 'products' %}"><i class="bi bi-box-seam"></i><span>Товары</span><small>Управление магазином</small></a>
+                <a href="{% url 'finance' %}"><i class="bi bi-graph-up-arrow"></i><span>Финансы</span><small>Операции и доход</small></a>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="panel">
+            <div class="panel-head"><div><span class="panel-kicker">AUDIT</span><h3>Последние действия</h3></div></div>
+            {% for action in recent_actions %}
+                <div class="activity"><span>{{ action.employee }}</span><b>{{ action.action }}</b><time>{{ action.created_at|date:'d.m H:i' }}</time></div>
+            {% empty %}
+                <div class="empty">Действий пока нет</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div>
+        <h1>{{ user.get_full_name|default:user.username }}</h1>
+        <p>@{{ user.username }} · {{ user.email }}</p>
+    </div>
+    <div class="head-actions">
+        <a class="btn btn-ghost" href="{% url 'client_seat' %}">
+            <i class="bi bi-person-workspace"></i> {% if active_session %}Пересесть{% else %}Сесть за ПК{% endif %}
+        </a>
+        <a class="btn btn-neon" href="{% url 'booking_add' %}">Забронировать ПК</a>
+    </div>
+</div>
+
+{% if active_session %}
+    <div class="panel mb-4">
+        <div class="panel-head">
+            <div>
+                <span class="panel-kicker">ACTIVE SESSION</span>
+                <h3>Вы сейчас за PC-{{ active_session.computer.number|stringformat:'02d' }}</h3>
+            </div>
+            <span class="badge-soft"><i class="bi bi-clock-history"></i> {{ active_session.duration_minutes }} мин.</span>
+        </div>
+        <p class="muted mb-0">Тариф: {{ active_session.tariff.name }} · зона {{ active_session.computer.get_zone_display }}</p>
+    </div>
+{% endif %}
+
+<div class="profile-grid">
+    <div class="panel profile-card">
+        <div class="big-avatar">{{ user.username|first|upper }}</div>
+        <h3>{{ user }}</h3>
+        <span class="status free">{{ user.get_role_display }}</span>
+        <div class="balance-big">
+            <span>Текущий баланс</span>
+            <b>{{ user.balance }} ₸</b>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-head"><h3>Последние бронирования</h3></div>
+        {% for x in bookings %}
+            <div class="activity">
+                <span>PC-{{ x.computer.number|stringformat:'02d' }}</span>
+                <b>{{ x.start_at|date:'d.m.Y H:i' }}</b>
+                <span class="status {{ x.status }}">{{ x.get_status_display }}</span>
+            </div>
+        {% empty %}
+            <div class="empty">Бронирований нет</div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="panel mt-4">
+    <div class="panel-head"><h3>История игровых сессий</h3></div>
+    <div class="table-responsive">
+        <table>
+            <thead><tr><th>Дата</th><th>Компьютер</th><th>Тариф</th><th>Время</th><th>Стоимость</th></tr></thead>
+            <tbody>
+                {% for x in sessions %}
+                    <tr>
+                        <td>{{ x.started_at|date:'d.m.Y H:i' }}</td>
+                        <td>PC-{{ x.computer.number|stringformat:'02d' }}</td>
+                        <td>{{ x.tariff.name }}</td>
+                        <td>{{ x.duration_minutes }} мин.</td>
+                        <td>{{ x.cost }} ₸</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="empty">История пуста</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

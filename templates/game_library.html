@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">GAME LIBRARY</div>
+        <h1>Библиотека игр</h1>
+        <p>Выберите игру и запустите её на текущем компьютере клуба</p>
+    </div>
+</div>
+
+<div class="game-library-grid">
+    {% for game in games %}
+        <article class="game-card">
+            <div class="game-cover">
+                {% if game.photo %}
+                    <img src="{{ game.photo.url }}" alt="{{ game.name }}">
+                {% else %}
+                    <i class="bi bi-joystick"></i>
+                {% endif %}
+                <span>{{ game.category }}</span>
+            </div>
+            <div class="game-card-body">
+                <h3>{{ game.name }}</h3>
+                <p>{{ game.description|default:"Описание скоро появится" }}</p>
+                <div class="game-card-actions">
+                    {% if game.executable_path %}
+                        <form method="post" action="{% url 'game_play' game.pk %}">
+                            {% csrf_token %}
+                            <button class="btn btn-neon"><i class="bi bi-play-fill"></i> Играть</button>
+                        </form>
+                    {% else %}
+                        <button class="btn btn-ghost" disabled><i class="bi bi-slash-circle"></i> Нет пути</button>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+    {% empty %}
+        <div class="panel empty">Игры пока не добавлены</div>
+    {% endfor %}
+</div>
+{% endblock %}

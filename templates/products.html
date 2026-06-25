@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">ADMIN PRODUCTS</div>
+        <h1>Товары</h1>
+        <p>Управление товарами магазина: фото, название, описание, цена и доступность</p>
+    </div>
+    <a class="btn btn-neon" href="{% url 'product_add' %}"><i class="bi bi-plus-lg"></i> Добавить товар</a>
+</div>
+
+<div class="products-admin-grid">
+    {% for product in products %}
+        <article class="product-admin-card">
+            <div class="product-admin-photo">
+                {% if product.photo %}
+                    <img src="{{ product.photo.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <i class="bi bi-image"></i>
+                {% endif %}
+            </div>
+            <div class="product-admin-body">
+                <div>
+                    <span class="status {% if product.is_active %}free{% else %}repair{% endif %}">
+                        {% if product.is_active %}Доступен{% else %}Скрыт{% endif %}
+                    </span>
+                    <h3>{{ product.name }}</h3>
+                    <p>{{ product.description|default:"Описание не заполнено" }}</p>
+                </div>
+                <div class="product-admin-bottom">
+                    <b>{{ product.price }} ₸</b>
+                    <a class="btn btn-sm btn-ghost" href="{% url 'product_edit' product.pk %}"><i class="bi bi-pencil"></i> Изменить</a>
+                </div>
+            </div>
+        </article>
+    {% empty %}
+        <div class="panel empty">Товаров пока нет</div>
+    {% endfor %}
+</div>
+
+<div class="panel mt-4">
+    <div class="panel-head">
+        <div><span class="panel-kicker">SALES</span><h3>Последние покупки</h3></div>
+        <a href="{% url 'shop' %}">Открыть магазин</a>
+    </div>
+    <div class="table-responsive">
+        <table>
+            <thead><tr><th>Дата</th><th>Клиент</th><th>Товар</th><th>Сумма</th></tr></thead>
+            <tbody>
+                {% for purchase in purchases %}
+                    <tr>
+                        <td>{{ purchase.created_at|date:'d.m.Y H:i' }}</td>
+                        <td>{{ purchase.client }}</td>
+                        <td>{{ purchase.product.name }}</td>
+                        <td><b>{{ purchase.price }} ₸</b></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="empty">Покупок пока нет</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

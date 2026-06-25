@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-head dashboard-head">
+    <div>
+        <div class="eyebrow"><span></span> ОПЕРАТИВНЫЙ ЦЕНТР</div>
+        <h1>Добрый день, {{ user.first_name|default:user.username }}</h1>
+        <p>Вот что происходит в клубе прямо сейчас · {% now 'd.m.Y, H:i' %}</p>
+    </div>
+    <div class="head-actions">
+        <a class="btn btn-ghost" href="{% url 'reports' %}"><i class="bi bi-download"></i> Отчёт</a>
+        <a class="btn btn-ghost" href="{% url 'seat_client' %}"><i class="bi bi-person-workspace"></i> Посадить клиента</a>
+        <a class="btn btn-neon" href="{% url 'booking_add' %}"><i class="bi bi-plus-lg"></i> Новая бронь</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card cyan"><i class="bi bi-pc-display"></i><div><span>Свободные ПК</span><b>{{ free }}<small>/ {{ total }}</small></b></div></div>
+    <div class="stat-card purple"><i class="bi bi-controller"></i><div><span>Занятые ПК</span><b>{{ busy }}</b></div></div>
+    <div class="stat-card green"><i class="bi bi-people"></i><div><span>Активные клиенты</span><b>{{ active_clients }}</b></div></div>
+    <div class="stat-card orange"><i class="bi bi-cash-stack"></i><div><span>Доход сегодня</span><b>{{ income_today }} ₸</b></div></div>
+</div>
+
+<div class="club-map-section dashboard-map-section">
+    <div class="club-map-head">
+        <div>
+            <span class="panel-kicker">CONFIGURATION</span>
+            <h2>Карта компьютерного клуба</h2>
+        </div>
+        <div class="map-tools">
+            <button class="map-tool active" type="button"><i class="bi bi-display"></i> ПК</button>
+            <button class="map-tool" type="button"><i class="bi bi-router"></i> Network</button>
+            <button class="map-tool" type="button"><i class="bi bi-door-open"></i> Exit</button>
+            <span class="map-occupancy"><span id="homeMapOnline">0</span>/18 online</span>
+        </div>
+    </div>
+    <div class="club-map-workspace">
+        <aside class="map-side map-side-left">
+            <a class="active" href="#"><i class="bi bi-map"></i><span>Map</span></a>
+            <a href="{% url 'bookings' %}"><i class="bi bi-calendar2-week"></i><span>Booking</span></a>
+            <a href="{% url 'dashboard' %}"><i class="bi bi-grid"></i><span>Dashboard</span></a>
+            <a href="{% url 'finance' %}"><i class="bi bi-bar-chart"></i><span>Statistic</span></a>
+            <a href="{% url 'clients' %}"><i class="bi bi-people"></i><span>Users</span></a>
+        </aside>
+
+        <div class="club-map-board" id="clubMapBoard" aria-label="Интерактивная карта клуба">
+            <div class="map-grid-glow"></div>
+            <div class="map-zone zone-vip">VIP</div>
+            <div class="map-zone zone-standard">STANDARD</div>
+            <div class="map-zone zone-bootcamp">BOOTCAMP</div>
+            <div class="map-object reception"><i class="bi bi-headset"></i><span>Reception</span></div>
+            <div class="map-object sofa sofa-one"><i class="bi bi-cup-hot"></i></div>
+            <div class="map-object sofa sofa-two"><i class="bi bi-controller"></i></div>
+            <div class="map-object server"><i class="bi bi-hdd-network"></i></div>
+            <div class="map-wall wall-left"></div>
+            <div class="map-wall wall-bottom"></div>
+        </div>
+
+        <aside class="map-side map-side-right">
+            <div class="map-elements-title"><i class="bi bi-layers"></i><span>Elements</span></div>
+            <div class="map-element"><i class="bi bi-display"></i><span>PC</span><b>18</b></div>
+            <div class="map-element"><i class="bi bi-controller"></i><span>Console</span><b>4</b></div>
+            <div class="map-element"><i class="bi bi-hdd-network"></i><span>Server</span><b>1</b></div>
+            <div class="map-element"><i class="bi bi-router"></i><span>Router</span><b>2</b></div>
+            <div class="map-element"><i class="bi bi-door-open"></i><span>Entrance</span><b>1</b></div>
+        </aside>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="panel club-load-panel">
+            <div class="panel-head">
+                <div><span class="panel-kicker">LIVE MONITOR</span><h3>Загрузка игрового зала</h3></div>
+                <span class="badge-soft"><i class="bi bi-activity"></i> {{ load }}% занято</span>
+            </div>
+            <div class="load-layout">
+                <div class="load-ring" style="--load:{{ load }}"><div><b>{{ load }}%</b><span>загрузка</span></div></div>
+                <div class="pc-summary">
+                    <div class="free-summary"><i></i><span>Свободно<b>{{ free }}</b></span></div>
+                    <div class="busy-summary"><i></i><span>Занято<b>{{ busy }}</b></span></div>
+                    <div class="repair-summary"><i></i><span>Ремонт<b>{{ repair }}</b></span></div>
+                </div>
+            </div>
+            <div class="progress-dark"><span style="width:{{ load }}%"></span></div>
+            <a href="{% url 'computers' %}" class="link-neon">Перейти к карте компьютеров <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="panel quick-panel">
+            <div class="panel-head"><div><span class="panel-kicker">SHORTCUTS</span><h3>Быстрые действия</h3></div></div>
+            <div class="quick-grid">
+                <a href="{% url 'computer_add' %}"><i class="bi bi-display"></i><span>Добавить ПК</span><small>Новое место</small></a>
+                <a href="{% url 'seat_client' %}"><i class="bi bi-person-workspace"></i><span>Посадить клиента</span><small>Любой компьютер</small></a>
+                <a href="{% url 'tariff_add' %}"><i class="bi bi-lightning-charge"></i><span>Новый тариф</span><small>Цена и зона</small></a>
+                <a href="{% url 'clients' %}"><i class="bi bi-person-plus"></i><span>Клиенты</span><small>База игроков</small></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="panel mt-4">
+    <div class="panel-head"><h3>Активные сессии</h3><a href="{% url 'sessions' %}">Все сессии</a></div>
+    <div class="table-responsive">
+        <table>
+            <thead><tr><th>Клиент</th><th>Компьютер</th><th>Начало</th><th>Тариф</th><th></th></tr></thead>
+            <tbody>
+                {% for s in active_sessions %}
+                    <tr>
+                        <td>{{ s.client }}</td>
+                        <td><b>PC-{{ s.computer.number|stringformat:'02d' }}</b></td>
+                        <td>{{ s.started_at|date:'H:i' }}</td>
+                        <td>{{ s.tariff.name }}</td>
+                        <td><form method="post" action="{% url 'session_finish' s.pk %}">{% csrf_token %}<button class="btn btn-sm btn-danger">Завершить</button></form></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="empty">Активных сессий нет</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+    const pcLayout = [
+        { id: 1, x: 12, y: 14, on: true }, { id: 2, x: 22, y: 14, on: true },
+        { id: 3, x: 32, y: 14, on: false }, { id: 4, x: 42, y: 14, on: true },
+        { id: 5, x: 56, y: 14, on: true }, { id: 6, x: 66, y: 14, on: true },
+        { id: 7, x: 76, y: 14, on: false }, { id: 8, x: 86, y: 14, on: true },
+        { id: 9, x: 16, y: 34, on: true }, { id: 10, x: 28, y: 34, on: false },
+        { id: 11, x: 42, y: 35, on: true }, { id: 12, x: 56, y: 35, on: false },
+        { id: 13, x: 70, y: 35, on: true }, { id: 14, x: 84, y: 35, on: true },
+        { id: 15, x: 22, y: 63, on: true }, { id: 16, x: 36, y: 63, on: true },
+        { id: 17, x: 58, y: 63, on: false }, { id: 18, x: 78, y: 63, on: true },
+    ];
+    const saved = JSON.parse(localStorage.getItem("nexusClubMap") || "{}");
+    const pcs = pcLayout.map((pc) => ({ ...pc, ...(saved[pc.id] || {}) }));
+    const board = document.getElementById("clubMapBoard");
+    const counter = document.getElementById("homeMapOnline");
+    let active = null;
+    let suppressClickId = null;
+
+    const saveState = () => {
+        const state = {};
+        pcs.forEach((pc) => state[pc.id] = { x: pc.x, y: pc.y, on: pc.on });
+        localStorage.setItem("nexusClubMap", JSON.stringify(state));
+    };
+
+    const render = () => {
+        board.querySelectorAll(".map-pc").forEach((node) => node.remove());
+        pcs.forEach((pc) => {
+            const node = document.createElement("button");
+            node.className = `map-pc ${pc.on ? "online" : "offline"}`;
+            node.type = "button";
+            node.dataset.id = pc.id;
+            node.style.left = `${pc.x}%`;
+            node.style.top = `${pc.y}%`;
+            node.title = `PC-${String(pc.id).padStart(2, "0")}`;
+            node.innerHTML = `<span>${pc.id}</span><i class="bi bi-power"></i>`;
+            board.appendChild(node);
+        });
+        counter.textContent = pcs.filter((pc) => pc.on).length;
+    };
+
+    const movePc = (event) => {
+        if (!active) return;
+        const rect = board.getBoundingClientRect();
+        const pc = pcs.find((item) => item.id === active.id);
+        pc.x = Math.min(94, Math.max(4, ((event.clientX - rect.left) / rect.width) * 100));
+        pc.y = Math.min(88, Math.max(8, ((event.clientY - rect.top) / rect.height) * 100));
+        active.node.style.left = `${pc.x}%`;
+        active.node.style.top = `${pc.y}%`;
+        active.moved = true;
+    };
+
+    const stopMove = () => {
+        if (!active) return;
+        active.node.classList.remove("dragging");
+        saveState();
+        render();
+        if (active.moved) suppressClickId = active.id;
+        active = null;
+    };
+
+    board.addEventListener("click", (event) => {
+        const node = event.target.closest(".map-pc");
+        if (!node || active) return;
+        if (suppressClickId === Number(node.dataset.id)) {
+            suppressClickId = null;
+            return;
+        }
+        const pc = pcs.find((item) => item.id === Number(node.dataset.id));
+        pc.on = !pc.on;
+        saveState();
+        render();
+    });
+
+    board.addEventListener("pointerdown", (event) => {
+        const node = event.target.closest(".map-pc");
+        if (!node) return;
+        active = { id: Number(node.dataset.id), node, moved: false };
+        node.classList.add("dragging");
+        node.setPointerCapture(event.pointerId);
+    });
+
+    document.addEventListener("pointermove", movePc);
+    document.addEventListener("pointerup", stopMove);
+    render();
+})();
+</script>
+{% endblock %}

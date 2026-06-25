@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <div class="eyebrow">УПРАВЛЕНИЕ</div>
+        <h1>{{ title }}</h1>
+    </div>
+    {% if kind == 'computers' %}
+        <a class="btn btn-neon" href="{% url 'computer_add' %}">+ Добавить ПК</a>
+    {% elif kind == 'bookings' %}
+        <a class="btn btn-neon" href="{% url 'booking_add' %}">+ Новая бронь</a>
+    {% elif kind == 'tariffs' %}
+        <a class="btn btn-neon" href="{% url 'tariff_add' %}">+ Новый тариф</a>
+    {% elif kind == 'games' %}
+        <a class="btn btn-neon" href="{% url 'game_add' %}">+ Добавить игру</a>
+    {% elif kind == 'clients' or kind == 'staff' %}
+        <a class="btn btn-neon" href="{% url 'user_add' %}">+ Новый аккаунт</a>
+    {% endif %}
+</div>
+
+<div class="panel">
+    <div class="table-responsive">
+        <table>
+            <thead>
+                {% if kind == 'computers' %}
+                    <tr><th>ПК</th><th>Зона</th><th>Статус</th><th>Характеристики</th><th></th></tr>
+                {% elif kind == 'bookings' %}
+                    <tr><th>Клиент</th><th>ПК</th><th>Дата и время</th><th>Статус</th><th></th></tr>
+                {% elif kind == 'sessions' %}
+                    <tr><th>Клиент</th><th>ПК</th><th>Начало</th><th>Длительность</th><th>Стоимость</th></tr>
+                {% elif kind == 'tariffs' %}
+                    <tr><th>Название</th><th>Зона</th><th>Тип</th><th>Цена</th><th></th></tr>
+                {% elif kind == 'clients' %}
+                    <tr><th>Клиент</th><th>Контакты</th><th>Баланс</th><th>Статус</th><th>Действия</th></tr>
+                {% elif kind == 'staff' %}
+                    <tr><th>Сотрудник</th><th>Роль</th><th>Email</th><th>Статус</th></tr>
+                {% else %}
+                    <tr><th>Игра</th><th>Категория</th><th>Путь запуска</th><th>Статус</th><th></th></tr>
+                {% endif %}
+            </thead>
+            <tbody>
+                {% for x in items %}
+                    {% if kind == 'computers' %}
+                        <tr>
+                            <td><b>PC-{{ x.number|stringformat:'02d' }}</b></td>
+                            <td>{{ x.get_zone_display }}</td>
+                            <td><span class="status {{ x.status }}">{{ x.get_status_display }}</span></td>
+                            <td><small>{{ x.cpu }} · {{ x.gpu }} · {{ x.ram }} · {{ x.monitor }}</small></td>
+                            <td class="actions">
+                                {% if x.status != 'repair' %}
+                                    <a class="btn btn-sm btn-neon" href="{% url 'session_start' x.pk %}">Посадить</a>
+                                {% endif %}
+                                <a class="btn btn-sm btn-ghost" href="{% url 'computer_edit' x.pk %}"><i class="bi bi-pencil"></i></a>
+                                <form method="post" action="{% url 'computer_delete' x.pk %}" onsubmit="return confirm('Удалить ПК?')">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-ghost"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% elif kind == 'bookings' %}
+                        <tr>
+                            <td>{{ x.client }}</td>
+                            <td><b>PC-{{ x.computer.number|stringformat:'02d' }}</b></td>
+                            <td>{{ x.start_at|date:'d.m.Y H:i' }} — {{ x.end_at|date:'H:i' }}</td>
+                            <td><span class="status {{ x.status }}">{{ x.get_status_display }}</span></td>
+                            <td>
+                                {% if x.status == 'active' %}
+                                    <form method="post" action="{% url 'booking_cancel' x.pk %}">
+                                        {% csrf_token %}
+                                        <button class="btn btn-sm btn-danger">Отменить</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% elif kind == 'sessions' %}
+                        <tr>
+                            <td>{{ x.client }}</td>
+                            <td>PC-{{ x.computer.number|stringformat:'02d' }}</td>
+                            <td>{{ x.started_at|date:'d.m.Y H:i' }}</td>
+                            <td>{{ x.duration_minutes }} мин.</td>
+                            <td>{{ x.cost }} ₸</td>
+                        </tr>
+                    {% elif kind == 'tariffs' %}
+                        <tr>
+                            <td><b>{{ x.name }}</b></td>
+                            <td>{{ x.get_zone_display }}</td>
+                            <td>{{ x.get_kind_display }}</td>
+                            <td>{{ x.price_per_hour }} ₸/ч</td>
+                            <td><a class="btn btn-sm btn-ghost" href="{% url 'tariff_edit' x.pk %}">Изменить</a></td>
+                        </tr>
+                    {% elif kind == 'clients' %}
+                        <tr>
+                            <td><b>{{ x }}</b><small class="d-block muted">@{{ x.username }}</small></td>
+                            <td>{{ x.phone|default:'—' }}<small class="d-block muted">{{ x.email }}</small></td>
+                            <td><b>{{ x.balance }} ₸</b></td>
+                            <td><span class="status {% if x.is_blocked %}repair{% else %}free{% endif %}">{% if x.is_blocked %}Заблокирован{% else %}Активен{% endif %}</span></td>
+                            <td class="actions">
+                                <form method="post" action="{% url 'topup' x.pk %}" class="inline-topup">
+                                    {% csrf_token %}
+                                    <input type="number" name="amount" min="1" placeholder="Сумма" required>
+                                    <button class="btn btn-sm btn-neon">Пополнить</button>
+                                </form>
+                                <form method="post" action="{% url 'client_toggle' x.pk %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-ghost">{% if x.is_blocked %}Разблокировать{% else %}Блокировать{% endif %}</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% elif kind == 'staff' %}
+                        <tr>
+                            <td><b>{{ x }}</b><small class="d-block muted">@{{ x.username }}</small></td>
+                            <td>{{ x.get_role_display }}</td>
+                            <td>{{ x.email }}</td>
+                            <td><span class="status free">Активен</span></td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td><b>{{ x.name }}</b></td>
+                            <td>{{ x.category }}</td>
+                            <td><small>{{ x.executable_path|default:"Не указан" }}</small></td>
+                            <td>{% if x.is_active %}<span class="status free">Доступна</span>{% else %}Скрыта{% endif %}</td>
+                            <td><a class="btn btn-sm btn-ghost" href="{% url 'game_edit' x.pk %}">Изменить</a></td>
+                        </tr>
+                    {% endif %}
+                {% empty %}
+                    <tr><td colspan="6" class="empty">Записей пока нет</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if kind == 'staff' %}
+    <div class="panel mt-4">
+        <div class="panel-head"><h3>Последние действия</h3></div>
+        {% for a in actions %}
+            <div class="activity"><span>{{ a.employee }}</span><b>{{ a.action }}</b><time>{{ a.created_at|date:'d.m H:i' }}</time></div>
+        {% empty %}
+            <div class="empty">Действий пока нет</div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}
